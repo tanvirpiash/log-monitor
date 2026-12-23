@@ -11,14 +11,15 @@
       "lint:fix": "oxlint --fix",
       "format": "oxfmt",
       "format:check": "oxfmt --check",
-      "typecheck": "next typegen && tsc --noEmit",
-      "db:generate": "drizzle-kit generate",
+      "typecheck": "bun --bun next typegen && bun --bun tsc --noEmit",
+      "db:generate": "bun --bun drizzle-kit generate",
       "db:migrate": "bun src/server/db/migrate.ts",
       "db:seed": "bun src/server/db/seed.ts",
-      "db:studio": "drizzle-kit studio",
+      "db:studio": "bun --bun drizzle-kit studio",
       "db:reset": "bun src/server/db/reset.ts",
+      "db:fresh": "bun src/server/db/migrate.ts && bun src/server/db/reset.ts",
       "db:bootstrap": "bun src/server/db/bootstrap.ts",
-      "vercel-build": "bun run db:migrate && bun run db:seed && bun run build"
+      "vercel-build": "bun run db:fresh && bun run build"
    },
    "dependencies": {
       "@base-ui/react": "^1.10.0",

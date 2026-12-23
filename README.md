@@ -94,7 +94,8 @@ Defined in one place, `src/server/sim/thresholds.ts`:
 2. Storage → **Neon** → create a database: adds `DATABASE_URL` / `DATABASE_URL_UNPOOLED`.
 3. Environment variables: `BETTER_AUTH_SECRET` (`openssl rand -base64 32`), `CRON_SECRET` (any long
    random string). Optional: `DEMO_MODE=off` to hide the demo login.
-4. Deploy. The build migrates Neon and seeds an empty database (`vercel-build`).
+4. Deploy. Every build runs `db:fresh` (`vercel-build`): migrates Neon, wipes every table and reloads
+   the demo data, so each deployment starts from a clean database.
 5. Vercel Cron calls `/api/cron/reset-demo` nightly at 00:00 Asia/Dhaka to reload the demo data.
 
 For real use: set `DEMO_MODE=off` and create the first admin on an empty database with
@@ -102,18 +103,19 @@ For real use: set `DEMO_MODE=off` and create the first admin on an empty databas
 
 ## Scripts
 
-| Script                | What it does                                            |
-| --------------------- | ------------------------------------------------------- |
-| `bun run dev`         | Dev server (PGlite is migrated + seeded on first start) |
-| `bun run build/start` | Production build / server                               |
-| `bun run typecheck`   | `next typegen` + `tsc --noEmit`                         |
-| `bun run lint`        | oxlint (`lint:fix` to auto-fix)                         |
-| `bun run format`      | oxfmt (`format:check` in CI)                            |
-| `bun run db:generate` | SQL migration from `src/server/db/schema`               |
-| `bun run db:migrate`  | Apply migrations (Neon if `DATABASE_URL`, else PGlite)  |
-| `bun run db:seed`     | Seed an empty database (accounts + network)             |
-| `bun run db:reset`    | Wipe everything and reseed                              |
-| `bun run db:studio`   | Drizzle Studio                                          |
+| Script                | What it does                                              |
+| --------------------- | --------------------------------------------------------- |
+| `bun run dev`         | Dev server (PGlite is migrated + seeded on first start)   |
+| `bun run build/start` | Production build / server                                 |
+| `bun run typecheck`   | `next typegen` + `tsc --noEmit`                           |
+| `bun run lint`        | oxlint (`lint:fix` to auto-fix)                           |
+| `bun run format`      | oxfmt (`format:check` in CI)                              |
+| `bun run db:generate` | SQL migration from `src/server/db/schema`                 |
+| `bun run db:migrate`  | Apply migrations (Neon if `DATABASE_URL`, else PGlite)    |
+| `bun run db:seed`     | Seed an empty database (accounts + network)               |
+| `bun run db:reset`    | Wipe everything and reseed                                |
+| `bun run db:fresh`    | Migrate, wipe everything and reseed (runs on every build) |
+| `bun run db:studio`   | Drizzle Studio                                            |
 
 ## Layout
 
