@@ -1,0 +1,222 @@
+@import 'tailwindcss';
+@import 'tw-animate-css';
+
+/* Class-based dark mode: `<html class="dark">` (set by ThemeProvider before paint). */
+@custom-variant dark (&:where(.dark, .dark *));
+
+/*
+ * Design tokens — Scoutly "Field Journal" palette.
+ * Light: paper surfaces, ink text, forest primary, terracotta accent.
+ * Dark: deep forest-ink surfaces with the same hues lifted for contrast.
+ * Components use only the semantic utilities below (bg-card, text-muted-foreground, bg-primary, ...),
+ * so both themes come from these variables. Never hard-code palette colours in components.
+ */
+:root {
+   color-scheme: light;
+   --radius: 0.625rem;
+
+   --background: #f3eee2; /* surface */
+   --foreground: #18201b; /* ink */
+   --card: #fbf8f1; /* paper */
+   --card-foreground: #18201b;
+   --popover: #fbf8f1;
+   --popover-foreground: #18201b;
+
+   --primary: #1e4032; /* forest */
+   --primary-foreground: #f3eee2;
+   --secondary: #ece5d7;
+   --secondary-foreground: #18201b;
+   --muted: #efe9dd;
+   --muted-foreground: #6b6658; /* ink-soft */
+   --accent: #e6e9df; /* forest tint */
+   --accent-foreground: #163024;
+
+   --border: #e2dacb; /* rule */
+   --input: #d7cfbf;
+   --ring: #1e4032;
+
+   --brand-accent: #d2603a; /* terracotta */
+   --highlight: #e9b44c; /* ochre */
+   --destructive: #b23a2b;
+   --success: #3d7a4f;
+   --warning: #c0841c;
+   --info: #3b6c7a;
+
+   --sidebar: #1e4032;
+   --sidebar-foreground: #f3eee2;
+   --sidebar-muted-foreground: color-mix(in oklch, #f3eee2 68%, transparent);
+   --sidebar-accent: color-mix(in oklch, #f3eee2 12%, transparent);
+   --sidebar-accent-foreground: #fbf8f1;
+   --sidebar-border: color-mix(in oklch, #f3eee2 12%, transparent);
+   --sidebar-primary: #d2603a;
+
+   /* Chart series (shadcn chart): forest, terracotta, ochre, slate blue, sage. */
+   --chart-1: #1e4032;
+   --chart-2: #d2603a;
+   --chart-3: #e9b44c;
+   --chart-4: #3b6c7a;
+   --chart-5: #7c9a6d;
+}
+
+.dark {
+   color-scheme: dark;
+
+   --background: #0e1411;
+   --foreground: #ece6d8;
+   --card: #151d18;
+   --card-foreground: #ece6d8;
+   --popover: #19221c;
+   --popover-foreground: #ece6d8;
+
+   --primary: #8fc0a0; /* forest, lifted */
+   --primary-foreground: #0e1411;
+   --secondary: #1f2923;
+   --secondary-foreground: #ece6d8;
+   --muted: #1c251f;
+   --muted-foreground: #a29b8b;
+   --accent: #203a2d;
+   --accent-foreground: #d8e8db;
+
+   --border: #27322b;
+   --input: #334037;
+   --ring: #8fc0a0;
+
+   --brand-accent: #e57f5a;
+   --highlight: #ecc06a;
+   --destructive: #e26a58;
+   --success: #73b788;
+   --warning: #e3ac4f;
+   --info: #74a9b8;
+
+   --sidebar: #111915;
+   --sidebar-foreground: #ece6d8;
+   --sidebar-muted-foreground: color-mix(in oklch, #ece6d8 62%, transparent);
+   --sidebar-accent: color-mix(in oklch, #8fc0a0 14%, transparent);
+   --sidebar-accent-foreground: #ece6d8;
+   --sidebar-border: #222c25;
+   --sidebar-primary: #e57f5a;
+
+   --chart-1: #8fc0a0;
+   --chart-2: #e57f5a;
+   --chart-3: #ecc06a;
+   --chart-4: #74a9b8;
+   --chart-5: #a9c79a;
+}
+
+/*
+ * `inline` so utilities reference the variables (and therefore switch with `.dark`), and so
+ * `font-sans` / `font-mono` resolve the Geist variables that next/font sets on <body>.
+ */
+@theme inline {
+   --font-sans:
+      var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
+      'Segoe UI Symbol', 'Noto Color Emoji';
+   --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
+   --font-mono:
+      var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+      monospace;
+
+   --color-background: var(--background);
+   --color-foreground: var(--foreground);
+   --color-card: var(--card);
+   --color-card-foreground: var(--card-foreground);
+   --color-popover: var(--popover);
+   --color-popover-foreground: var(--popover-foreground);
+   --color-primary: var(--primary);
+   --color-primary-foreground: var(--primary-foreground);
+   --color-secondary: var(--secondary);
+   --color-secondary-foreground: var(--secondary-foreground);
+   --color-muted: var(--muted);
+   --color-muted-foreground: var(--muted-foreground);
+   --color-accent: var(--accent);
+   --color-accent-foreground: var(--accent-foreground);
+   --color-border: var(--border);
+   --color-input: var(--input);
+   --color-ring: var(--ring);
+   --color-brand-accent: var(--brand-accent);
+   --color-highlight: var(--highlight);
+   --color-destructive: var(--destructive);
+   --color-success: var(--success);
+   --color-warning: var(--warning);
+   --color-info: var(--info);
+   --color-sidebar: var(--sidebar);
+   --color-sidebar-foreground: var(--sidebar-foreground);
+   --color-sidebar-muted-foreground: var(--sidebar-muted-foreground);
+   --color-sidebar-accent: var(--sidebar-accent);
+   --color-sidebar-accent-foreground: var(--sidebar-accent-foreground);
+   --color-sidebar-border: var(--sidebar-border);
+   --color-sidebar-primary: var(--sidebar-primary);
+   --color-chart-1: var(--chart-1);
+   --color-chart-2: var(--chart-2);
+   --color-chart-3: var(--chart-3);
+   --color-chart-4: var(--chart-4);
+   --color-chart-5: var(--chart-5);
+
+   --radius-sm: calc(var(--radius) - 4px);
+   --radius-md: calc(var(--radius) - 2px);
+   --radius-lg: var(--radius);
+   --radius-xl: calc(var(--radius) + 4px);
+}
+
+@theme {
+   --breakpoint-xs: 360px;
+}
+
+@layer base {
+   * {
+      @apply border-border outline-ring/50;
+   }
+   body {
+      @apply bg-background text-foreground;
+   }
+   h1,
+   h2,
+   h3 {
+      font-family: var(--font-display);
+      font-optical-sizing: auto;
+      letter-spacing: -0.015em;
+   }
+   ::selection {
+      background: color-mix(in oklch, var(--highlight) 40%, transparent);
+   }
+   button:not(:disabled),
+   [role='button']:not(:disabled) {
+      cursor: pointer;
+   }
+}
+
+/* Small mono "field label" above a title or figure (Scoutly field-journal style). */
+@utility eyebrow {
+   font-family: var(--font-mono);
+   font-size: 0.6875rem;
+   line-height: 1rem;
+   letter-spacing: 0.12em;
+   text-transform: uppercase;
+   color: var(--muted-foreground);
+}
+
+/* Thin, theme-aware scrollbars */
+* {
+   scrollbar-width: thin;
+   scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
+}
+
+/*
+ * TanStack Charts: palette and tooltip read CSS variables from the chart container, so charts
+ * follow the theme (and light/dark switches) without rebuilding their definitions.
+ */
+.ts-chart-host {
+   color: var(--muted-foreground);
+   --ts-chart-1: var(--chart-1);
+   --ts-chart-2: var(--chart-2);
+   --ts-chart-3: var(--chart-3);
+   --ts-chart-4: var(--chart-4);
+   --ts-chart-5: var(--chart-5);
+   --ts-chart-6: var(--brand-accent);
+   --ts-chart-tooltip-background: var(--popover);
+   --ts-chart-tooltip-color: var(--popover-foreground);
+   --ts-chart-tooltip-border: 1px solid var(--border);
+   --ts-chart-tooltip-border-radius: var(--radius);
+   --ts-chart-tooltip-shadow: 0 10px 30px color-mix(in oklch, var(--foreground) 12%, transparent);
+   --ts-chart-tooltip-font: 500 0.75rem/1.4 var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+}
