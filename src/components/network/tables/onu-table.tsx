@@ -1,8 +1,8 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { RowLink } from '../row-link';
 import { LABELS, ONU_STATUSES, ONU_TYPES, onuListFilters, VENDORS, ZONES, titleCase } from '@/lib/filters';
 import { celsius, dbm, milliamps, since, urls, volts } from '@/lib/network';
 import { cn } from '@/lib/utils';
@@ -133,13 +133,7 @@ const col = {
       header: <span className='sr-only'>Open</span>,
       align: 'right',
       cell: (r) => (
-         <Link
-            href={urls.onu(r.oltId, r.portNo, r.onuNo)}
-            className='inline-flex text-muted-foreground hover:text-foreground'
-            aria-label={`Open ONU ${r.portNo}/${r.onuNo}`}
-         >
-            <ChevronRight className='size-4' />
-         </Link>
+         <RowLink href={urls.onu(r.oltId, r.portNo, r.onuNo)} label={`Open ONU ${r.portNo}/${r.onuNo}`} />
       ),
    } satisfies Column<Row>,
 };

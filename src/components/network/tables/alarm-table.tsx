@@ -1,8 +1,8 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { RowLink } from '../row-link';
 import {
    type AlarmListFilters,
    alarmListFilters,
@@ -79,15 +79,7 @@ function alarmColumns(type: AlarmListFilters['deviceType']): Column<Row>[] {
          key: 'action',
          header: <span className='sr-only'>Open device</span>,
          align: 'right',
-         cell: (r) => (
-            <Link
-               href={target(r)}
-               className='inline-flex text-muted-foreground hover:text-foreground'
-               aria-label='Open device'
-            >
-               <ChevronRight className='size-4' />
-            </Link>
-         ),
+         cell: (r) => <RowLink href={target(r)} label={'Open device'} />,
       },
    ];
 }

@@ -1,8 +1,8 @@
 'use client';
 
 import { keepPreviousData, useQuery } from '@tanstack/react-query';
-import { ChevronRight } from 'lucide-react';
 import Link from 'next/link';
+import { RowLink } from '../row-link';
 import { LABELS, PON_STATUSES, ponListFilters, VENDORS, ZONES, titleCase } from '@/lib/filters';
 import { celsius, dbm, urls } from '@/lib/network';
 import type { RouterOutputs } from '@/server/api/root';
@@ -54,15 +54,7 @@ const portColumns: Column<Row>[] = [
       key: 'action',
       header: <span className='sr-only'>Open</span>,
       align: 'right',
-      cell: (r) => (
-         <Link
-            href={urls.port(r.oltId, r.portNo)}
-            className='inline-flex text-muted-foreground hover:text-foreground'
-            aria-label={`Open PON ${r.portNo}`}
-         >
-            <ChevronRight className='size-4' />
-         </Link>
-      ),
+      cell: (r) => <RowLink href={urls.port(r.oltId, r.portNo)} label={`Open PON ${r.portNo}`} />,
    },
 ];
 
