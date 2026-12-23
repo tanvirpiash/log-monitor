@@ -20,7 +20,8 @@ const t = initTRPC.context<Context>().create({
     * closing an idle stream; the client reconnects if it hears nothing for 30 s.
     */
    sse: {
-      maxDurationMs: 4 * 60 * 1000,
+      // Under the 60 s function limit of Vercel Hobby (a stream must end before its function does).
+      maxDurationMs: 50_000,
       ping: { enabled: true, intervalMs: 10_000 },
       client: { reconnectAfterInactivityMs: 30_000 },
    },

@@ -28,9 +28,9 @@ Delete `./.pglite` to start over.
 | --------------- | ----------------------------------------------------------------------------------------------------- |
 | Dashboard       | OLT down / up / total, PON and ONU issue counts, the OLT list                                         |
 | Devices         | OLT list → OLT overview (info, port status, CPU / memory and temperature charts, port issues, ports)  |
-|                 | → PON ports tab → PON details (readings, ONUs) → ONU details (readings, log history); ONUs tab         |
+|                 | → PON ports tab → PON details (readings, ONUs) → ONU details (readings, log history); ONUs tab        |
 | PON ports       | Ports across every OLT (defaults to the ports that are down)                                          |
-| Customer status | ONUs down by division and by vendor, every customer ONU with status and signal                       |
+| Customer status | ONUs down by division and by vendor, every customer ONU with status and signal                        |
 | Alarms          | Active alarms by device type and severity, alarms per division, outages, the alarm list (OLT/PON/ONU) |
 
 Every list filters, sorts and paginates **on the database** and keeps its filters in the URL. **Excel**
@@ -46,8 +46,8 @@ The old app polled every widget on its own timer (20 s – 2 min). Now:
    tab sends one small message per change batch: _what_ changed, never the data itself.
 3. The client invalidates only the queries that read those topics; React Query refetches just the
    ones on screen (one page each). Queries never refetch on a timer (`staleTime: Infinity`).
-4. Each message is `tracked()` with its feed id. Streams end after 4 minutes (`sse.maxDurationMs`, so
-   they fit serverless limits) and the client reconnects with `lastEventId`, receiving everything it
+4. Each message is `tracked()` with its feed id. Streams end after 50 seconds (`sse.maxDurationMs`, so
+   they fit the 60 s function limit of Vercel Hobby) and the client reconnects with `lastEventId`, receiving everything it
    missed. If the gap is older than the feed keeps, it gets a `resync` message and refetches all.
 
 ## Built for data that grows fast
@@ -74,19 +74,19 @@ runs each tick), so an idle deployment does no work.
 
 Defined in one place, `src/server/sim/thresholds.ts`:
 
-| Device | Alarm                                     | Severity                    |
-| ------ | ----------------------------------------- | --------------------------- |
-| OLT    | Unreachable                               | Critical                    |
-| OLT    | Temperature ≥ 60 °C / ≥ 70 °C             | Warning / Critical          |
-| OLT    | CPU load ≥ 80% / ≥ 90%                    | Minor / Warning             |
-| PON    | Port down                                 | Critical                    |
-| PON    | Temperature ≥ 65 °C / ≥ 75 °C             | Warning / Critical          |
-| PON    | Voltage ≥ 3.45 V / ≥ 3.6 V                | Minor / Warning             |
-| PON    | Transmit power < 2 dBm                    | Minor                       |
-| ONU    | Loss of signal / deregistered / power off | Critical / Warning / Minor  |
-| ONU    | Rx power < −27 dBm / < −30 dBm            | Warning / Critical          |
-| ONU    | Tx power outside 0.5 – 5 dBm              | Minor                       |
-| ONU    | Temperature ≥ 70 °C                       | Warning                     |
+| Device | Alarm                                     | Severity                   |
+| ------ | ----------------------------------------- | -------------------------- |
+| OLT    | Unreachable                               | Critical                   |
+| OLT    | Temperature ≥ 60 °C / ≥ 70 °C             | Warning / Critical         |
+| OLT    | CPU load ≥ 80% / ≥ 90%                    | Minor / Warning            |
+| PON    | Port down                                 | Critical                   |
+| PON    | Temperature ≥ 65 °C / ≥ 75 °C             | Warning / Critical         |
+| PON    | Voltage ≥ 3.45 V / ≥ 3.6 V                | Minor / Warning            |
+| PON    | Transmit power < 2 dBm                    | Minor                      |
+| ONU    | Loss of signal / deregistered / power off | Critical / Warning / Minor |
+| ONU    | Rx power < −27 dBm / < −30 dBm            | Warning / Critical         |
+| ONU    | Tx power outside 0.5 – 5 dBm              | Minor                      |
+| ONU    | Temperature ≥ 70 °C                       | Warning                    |
 
 ## Deploy to Vercel
 
@@ -102,18 +102,18 @@ For real use: set `DEMO_MODE=off` and create the first admin on an empty databas
 
 ## Scripts
 
-| Script                | What it does                                                     |
-| --------------------- | ---------------------------------------------------------------- |
-| `bun run dev`         | Dev server (PGlite is migrated + seeded on first start)          |
-| `bun run build/start` | Production build / server                                        |
-| `bun run typecheck`   | `next typegen` + `tsc --noEmit`                                  |
-| `bun run lint`        | oxlint (`lint:fix` to auto-fix)                                  |
-| `bun run format`      | oxfmt (`format:check` in CI)                                     |
-| `bun run db:generate` | SQL migration from `src/server/db/schema`                        |
-| `bun run db:migrate`  | Apply migrations (Neon if `DATABASE_URL`, else PGlite)           |
-| `bun run db:seed`     | Seed an empty database (accounts + network)                      |
-| `bun run db:reset`    | Wipe everything and reseed                                       |
-| `bun run db:studio`   | Drizzle Studio                                                   |
+| Script                | What it does                                            |
+| --------------------- | ------------------------------------------------------- |
+| `bun run dev`         | Dev server (PGlite is migrated + seeded on first start) |
+| `bun run build/start` | Production build / server                               |
+| `bun run typecheck`   | `next typegen` + `tsc --noEmit`                         |
+| `bun run lint`        | oxlint (`lint:fix` to auto-fix)                         |
+| `bun run format`      | oxfmt (`format:check` in CI)                            |
+| `bun run db:generate` | SQL migration from `src/server/db/schema`               |
+| `bun run db:migrate`  | Apply migrations (Neon if `DATABASE_URL`, else PGlite)  |
+| `bun run db:seed`     | Seed an empty database (accounts + network)             |
+| `bun run db:reset`    | Wipe everything and reseed                              |
+| `bun run db:studio`   | Drizzle Studio                                          |
 
 ## Layout
 

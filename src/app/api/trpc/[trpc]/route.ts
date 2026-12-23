@@ -3,9 +3,9 @@ import type { NextRequest } from 'next/server';
 import { appRouter } from '@/server/api/root';
 import { createTRPCContext } from '@/server/api/trpc';
 
-// Live updates stream over SSE from this route: allow it to stay open longer than the tRPC
-// `sse.maxDurationMs` (4 min), after which the client reconnects.
-export const maxDuration = 300;
+// Live updates stream over SSE from this route. Vercel Hobby allows 60 s per function call, and
+// each SSE stream ends after 50 s (`sse.maxDurationMs`), then the client reconnects.
+export const maxDuration = 60;
 export const dynamic = 'force-dynamic';
 
 const handler = (req: NextRequest) =>
