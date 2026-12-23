@@ -1,4 +1,8 @@
-# Log Monitor
+<p align="center">
+   <img src="public/icon-512.png" alt="Log Monitor icon" width="96" height="96" />
+</p>
+
+<h1 align="center">Log Monitor</h1>
 
 Live monitoring for a fibre (GPON / EPON) access network: every OLT, its PON ports and the customer
 ONUs behind them, with alarms raised and cleared automatically as readings change.
