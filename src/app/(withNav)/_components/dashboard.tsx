@@ -34,16 +34,17 @@ export function DashboardCards() {
          <StatCard
             label='Total OLTs'
             value={olts.data?.total}
+            tone='info'
             icon={ServerCog}
             href='/devices'
             note='Across all divisions'
          />
-         <SectionCard label='PON issues' icon={CircleAlert} accent contentClassName='flex flex-col'>
+         <SectionCard label='PON issues' icon={CircleAlert} tone='warning' contentClassName='flex flex-col'>
             <CountRow label='PON down' value={pon?.down} href='/pon' />
             <CountRow label='High temperature' value={pon?.highTemperature} href='/alarm?deviceType=pon' />
             <CountRow label='High voltage' value={pon?.highVoltage} href='/alarm?deviceType=pon' />
          </SectionCard>
-         <SectionCard label='ONU issues' icon={CircleAlert} accent contentClassName='flex flex-col'>
+         <SectionCard label='ONU issues' icon={CircleAlert} tone='warning' contentClassName='flex flex-col'>
             <CountRow label='Low Rx power' value={onu?.rxPower} href='/alarm?deviceType=onu' />
             <CountRow label='Abnormal Tx power' value={onu?.txPower} href='/alarm?deviceType=onu' />
             <CountRow label='High temperature' value={onu?.highTemperature} href='/alarm?deviceType=onu' />

@@ -1,7 +1,7 @@
 'use client';
 
 import { useQuery } from '@tanstack/react-query';
-import Image from 'next/image';
+import { Server } from 'lucide-react';
 import Link from 'next/link';
 import { usePathname } from 'next/navigation';
 import { OltStatusBadge } from '@/components/network/badges';
@@ -34,14 +34,21 @@ export function OltHeader({ oltId }: { oltId: number }) {
    return (
       <header className='flex flex-col gap-5 border-b pb-0'>
          <div className='flex flex-wrap items-center gap-4'>
-            <span className='flex size-14 shrink-0 items-center justify-center rounded-xl bg-sidebar'>
-               <Image src='/logo-white.svg' alt='' width={30} height={30} />
+            <span
+               className={cn(
+                  'flex size-12 shrink-0 items-center justify-center rounded-lg border-2 bg-card',
+                  o?.status === 'offline'
+                     ? 'border-destructive text-destructive'
+                     : 'border-success/60 text-success',
+               )}
+            >
+               <Server className='size-6' />
             </span>
             <div className='flex min-w-0 flex-col gap-1'>
                <Breadcrumb>
                   <BreadcrumbList className='eyebrow'>
                      <BreadcrumbItem>
-                        <span aria-hidden className='h-px w-5 bg-brand-accent' />
+                        <span aria-hidden className='size-1.5 rounded-sm bg-brand-accent' />
                         <BreadcrumbLink render={<Link href='/devices' />}>Devices</BreadcrumbLink>
                      </BreadcrumbItem>
                      <BreadcrumbSeparator />
@@ -51,7 +58,9 @@ export function OltHeader({ oltId }: { oltId: number }) {
                   </BreadcrumbList>
                </Breadcrumb>
                {o ? (
-                  <h1 className='truncate text-2xl leading-tight font-semibold md:text-3xl'>{o.name}</h1>
+                  <h1 className='truncate font-mono text-xl leading-tight font-semibold md:text-2xl'>
+                     {o.name}
+                  </h1>
                ) : (
                   <Skeleton className='h-8 w-64' />
                )}

@@ -110,6 +110,8 @@ async function tick(tx: Tx, now: Date, takeMetric: boolean) {
             );
          for (const { id } of affected) changedOnus.set(id, goDown ? 'los' : 'online');
       }
+      // An unreachable OLT reports nothing: its last readings stay as they were.
+      if (o.status === 'offline') continue;
       const next = {
          id: o.id,
          temperature: round(
@@ -125,9 +127,11 @@ async function tick(tx: Tx, now: Date, takeMetric: boolean) {
    await updateReadings(tx, 'olt', oltDrift);
    topics.add('olt');
 
-   if (takeMetric) {
+   // Samples only from OLTs that answered: an outage shows up as a gap in the charts.
+   const reachable = olts.filter((o) => o.status === 'online');
+   if (takeMetric && reachable.length > 0) {
       await tx.insert(oltMetric).values(
-         olts.map((o) => ({
+         reachable.map((o) => ({
             oltId: o.id,
             temperature: o.temperature,
             cpuLoad: o.cpuLoad,
@@ -139,7 +143,11 @@ async function tick(tx: Tx, now: Date, takeMetric: boolean) {
    }
 
    // --- PON ports: occasional port outage (every customer on it loses signal), then recovery.
-   const portEvents = await tx.select().from(ponPort).where(ne(ponPort.status, 'not_used'));
+   // Ports on an unreachable OLT can't be read or change state until it comes back.
+   const offlineOlts = new Set(olts.filter((o) => o.status === 'offline').map((o) => o.id));
+   const portEvents = (await tx.select().from(ponPort).where(ne(ponPort.status, 'not_used'))).filter(
+      (p) => !offlineOlts.has(p.oltId),
+   );
    const touchedPorts = new Map<number, typeof ponPort.$inferSelect>();
    for (const p of portEvents) {
       const goDown = p.status === 'up' && r.chance(0.00015);

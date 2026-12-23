@@ -22,8 +22,16 @@ export function Pill({
    dot?: boolean;
 }) {
    return (
-      <Badge variant='outline' className={cn('gap-1.5', TONES[tone])}>
-         {dot && <span aria-hidden className='size-1.5 rounded-full bg-current' />}
+      <Badge
+         variant='outline'
+         className={cn('gap-1.5 rounded-md font-mono text-[0.7rem] tracking-tight', TONES[tone])}
+      >
+         {dot && (
+            <span
+               aria-hidden
+               className={cn('size-1.5 rounded-full bg-current', tone === 'danger' && 'animate-blink')}
+            />
+         )}
          {children}
       </Badge>
    );
@@ -62,7 +70,7 @@ export function CountBubble({ value, tone = 'danger' }: { value: number; tone?: 
       <Badge
          variant='outline'
          className={cn(
-            'min-w-8 justify-center font-semibold tabular-nums',
+            'min-w-8 justify-center rounded-md font-mono font-semibold tabular-nums',
             value > 0 ? TONES[tone] : TONES.muted,
          )}
       >

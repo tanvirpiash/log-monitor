@@ -1,6 +1,7 @@
 'use client';
 
 import { ArrowDown, ArrowUp, ArrowUpDown, ChevronLeft, ChevronRight } from 'lucide-react';
+import { useState } from 'react';
 import { Button } from '@/components/ui/button';
 import { Empty, EmptyDescription, EmptyHeader, EmptyTitle } from '@/components/ui/empty';
 import { Select, SelectContent, SelectItem, SelectTrigger, SelectValue } from '@/components/ui/select';
@@ -24,6 +25,36 @@ type Sorting = {
    sortDir: 'asc' | 'desc';
    onSort: (sort: string, sortDir: 'asc' | 'desc') => void;
 };
+
+type Key = string | number;
+
+/**
+ * Rows whose data changed since the previous refetch of the SAME page (a live update), so they
+ * can flash. A page / filter change brings new rows, which never flash. `generation` remounts the
+ * flashing rows so the animation replays on every update.
+ */
+function useChangedRows<T>(rows: T[] | undefined, rowKey: (row: T) => Key) {
+   const [state, setState] = useState<{
+      rows?: T[];
+      sigs: Map<Key, string>;
+      changed: Set<Key>;
+      generation: number;
+   }>({
+      sigs: new Map(),
+      changed: new Set(),
+      generation: 0,
+   });
+   if (rows && rows !== state.rows) {
+      const sigs = new Map(rows.map((r) => [rowKey(r), JSON.stringify(r)] as const));
+      const changed = new Set<Key>();
+      for (const [key, sig] of sigs) {
+         const before = state.sigs.get(key);
+         if (before !== undefined && before !== sig) changed.add(key);
+      }
+      setState({ rows, sigs, changed, generation: state.generation + 1 });
+   }
+   return state;
+}
 
 /**
  * Table for server-paginated data. It only ever holds one page of rows: sorting, filtering and
@@ -50,10 +81,11 @@ export function DataTable<T>({
    className?: string;
 }) {
    const align = (a: Column<T>['align']) =>
-      a === 'right' ? 'text-right' : a === 'center' ? 'text-center' : 'text-left';
+      a === 'right' ? 'data text-right' : a === 'center' ? 'text-center' : 'text-left';
+   const { changed, generation } = useChangedRows(rows, rowKey);
 
    return (
-      <div className={cn('overflow-hidden rounded-xl border bg-card', className)}>
+      <div className={cn('overflow-hidden rounded-lg border bg-card', className)}>
          <Table>
             <TableHeader className='bg-muted/50'>
                <TableRow className='hover:bg-transparent'>
@@ -62,7 +94,11 @@ export function DataTable<T>({
                      return (
                         <TableHead
                            key={c.key}
-                           className={cn('h-10 whitespace-nowrap', align(c.align), c.className)}
+                           className={cn(
+                              'h-9 text-xs font-medium whitespace-nowrap text-muted-foreground',
+                              align(c.align),
+                              c.className,
+                           )}
                            aria-sort={
                               active ? (sorting.sortDir === 'asc' ? 'ascending' : 'descending') : undefined
                            }
@@ -123,18 +159,25 @@ export function DataTable<T>({
                      </TableCell>
                   </TableRow>
                ) : (
-                  rows.map((row) => (
-                     <TableRow key={rowKey(row)}>
-                        {columns.map((c) => (
-                           <TableCell
-                              key={c.key}
-                              className={cn('whitespace-nowrap', align(c.align), c.className)}
-                           >
-                              {c.cell(row)}
-                           </TableCell>
-                        ))}
-                     </TableRow>
-                  ))
+                  rows.map((row) => {
+                     const key = rowKey(row);
+                     const flash = changed.has(key);
+                     return (
+                        <TableRow
+                           key={flash ? `${key}:${generation}` : key}
+                           className={cn('text-[13px]', flash && 'animate-flash')}
+                        >
+                           {columns.map((c) => (
+                              <TableCell
+                                 key={c.key}
+                                 className={cn('py-1.5 whitespace-nowrap', align(c.align), c.className)}
+                              >
+                                 {c.cell(row)}
+                              </TableCell>
+                           ))}
+                        </TableRow>
+                     );
+                  })
                )}
             </TableBody>
          </Table>

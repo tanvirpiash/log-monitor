@@ -6,22 +6,24 @@ export type Theme = 'light' | 'dark' | 'system';
 export type ResolvedTheme = 'light' | 'dark';
 
 const STORAGE_KEY = 'theme';
+/** A monitoring console is dark until the user picks otherwise. */
+const DEFAULT_THEME: Theme = 'dark';
 const THEME_EVENT = 'app-theme-change';
 
 /**
  * Inline, render-blocking script for <head>: applies the stored/system theme before first paint
  * so there is no flash of the wrong theme.
  */
-export const themeScript = `(function(){try{var t=localStorage.getItem('${STORAGE_KEY}')||'system';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light';}catch(_){}})();`;
+export const themeScript = `(function(){try{var t=localStorage.getItem('${STORAGE_KEY}')||'dark';var d=t==='dark'||(t==='system'&&window.matchMedia('(prefers-color-scheme: dark)').matches);var e=document.documentElement;e.classList.toggle('dark',d);e.style.colorScheme=d?'dark':'light';}catch(_){}})();`;
 
 const isTheme = (v: string | null): v is Theme => v === 'light' || v === 'dark' || v === 'system';
 
 function readTheme(): Theme {
    try {
       const v = localStorage.getItem(STORAGE_KEY);
-      return isTheme(v) ? v : 'system';
+      return isTheme(v) ? v : DEFAULT_THEME;
    } catch {
-      return 'system';
+      return DEFAULT_THEME;
    }
 }
 
@@ -49,11 +51,11 @@ type ThemeContextValue = { theme: Theme; resolvedTheme: ResolvedTheme; setTheme:
 const ThemeContext = createContext<ThemeContextValue | null>(null);
 
 export function ThemeProvider({ children }: { children: React.ReactNode }) {
-   const theme = useSyncExternalStore(subscribe, readTheme, () => 'system' as Theme);
+   const theme = useSyncExternalStore(subscribe, readTheme, () => DEFAULT_THEME);
    const resolvedTheme = useSyncExternalStore(
       subscribe,
       () => resolve(readTheme()),
-      () => 'light' as ResolvedTheme,
+      () => 'dark' as ResolvedTheme,
    );
 
    // Keep <html> in sync (theme picked in this tab, another tab, or the OS setting changed).

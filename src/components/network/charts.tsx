@@ -48,7 +48,13 @@ function ChartFrame({
    return <div className='w-full'>{children}</div>;
 }
 
-type MetricPoint = { at: Date; temperature: number; cpuLoad: number; memoryLoad: number };
+/** Readings are null where the OLT was unreachable: the lines break there. */
+type MetricPoint = {
+   at: Date;
+   temperature: number | null;
+   cpuLoad: number | null;
+   memoryLoad: number | null;
+};
 
 /** CPU and memory load over time (two lines, shared tooltip per timestamp). */
 export function LoadChart({ data, loading }: { data: MetricPoint[] | undefined; loading: boolean }) {
@@ -71,7 +77,7 @@ export function LoadChart({ data, loading }: { data: MetricPoint[] | undefined; 
          color: {
             scale: scaleOrdinal<string, string>()
                .domain(['CPU load', 'Memory load'])
-               .range(['var(--brand-accent)', 'var(--primary)']),
+               .range(['var(--chart-1)', 'var(--chart-2)']),
             legend: colorLegend({ placement: 'bottom' }),
          },
          focus: 'group-x',
@@ -111,10 +117,10 @@ export function TemperatureChart({
                x: 'at',
                y2: 'temperature',
                y1: 20,
-               fill: 'var(--brand-accent)',
+               fill: 'var(--chart-3)',
                fillOpacity: 0.16,
             }),
-            lineY(rows, { x: 'at', y: 'temperature', stroke: 'var(--brand-accent)', strokeWidth: 2 }),
+            lineY(rows, { x: 'at', y: 'temperature', stroke: 'var(--chart-3)', strokeWidth: 2 }),
             ruleY([warning], {
                stroke: 'var(--warning)',
                strokeOpacity: 0.9,
@@ -239,5 +245,44 @@ export function ZoneAlarmChart({
             ariaLabel='Active alarms per division by severity'
          />
       </ChartFrame>
+   );
+}
+
+/**
+ * Tiny trend line for stat cards (no axes, no tooltip). Fed by `useSeries`, i.e. the values this
+ * browser has seen since the page opened (one point each time the value changes).
+ */
+export function Sparkline({
+   values,
+   color = 'var(--brand-accent)',
+   className,
+}: {
+   values: number[];
+   color?: string;
+   className?: string;
+}) {
+   const definition = useMemo(() => {
+      const rows = values.map((value, i) => ({ i, value }));
+      const min = Math.min(...values);
+      const max = Math.max(...values);
+      const pad = max === min ? 1 : (max - min) * 0.15;
+      return defineChart({
+         marks: [
+            areaY(rows, { x: 'i', y2: 'value', y1: min - pad, fill: color, fillOpacity: 0.12 }),
+            lineY(rows, { x: 'i', y: 'value', stroke: color, strokeWidth: 1.75 }),
+         ],
+         scales: {
+            x: { scale: scaleLinear, domain: [0, Math.max(1, values.length - 1)], axis: false },
+            y: { scale: scaleLinear, domain: [min - pad, max + pad], axis: false },
+         },
+         margin: 0,
+      });
+   }, [values, color]);
+
+   if (values.length < 2) return <div className={className} />;
+   return (
+      <div className={className}>
+         <Chart definition={definition} height={36} initialWidth={160} ariaLabel='Recent trend' />
+      </div>
    );
 }

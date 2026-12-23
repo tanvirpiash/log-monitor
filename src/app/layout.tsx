@@ -1,18 +1,13 @@
 import type { Metadata, Viewport } from 'next';
-import { Fraunces, Geist, Geist_Mono } from 'next/font/google';
+import { Geist, JetBrains_Mono } from 'next/font/google';
 import { themeScript } from '@/components/theme/theme-provider';
 import { cn } from '@/lib/utils';
 import './globals.css';
 import { Providers } from './providers';
 
 const geistSans = Geist({ subsets: ['latin'], variable: '--font-geist-sans' });
-const geistMono = Geist_Mono({ subsets: ['latin'], variable: '--font-geist-mono' });
-// Variable serif for titles (SOFT/WONK axes give it a hand-set, field-journal feel).
-const fraunces = Fraunces({
-   subsets: ['latin'],
-   variable: '--font-fraunces',
-   axes: ['SOFT', 'WONK', 'opsz'],
-});
+// Every reading, count, id and address is set in a monospace face (console style).
+const jetbrainsMono = JetBrains_Mono({ subsets: ['latin'], variable: '--font-jetbrains-mono' });
 
 const description =
    'Live monitoring for a fibre access network: every OLT, PON port and customer ONU, with alarms raised the moment something goes wrong.';
@@ -41,11 +36,11 @@ export const metadata: Metadata = {
    formatDetection: { telephone: false },
 };
 
-/** Browser chrome colour: forest on light, deep ink on dark (matches the app shell). */
+/** Browser chrome colour: the console chrome is near-black in both themes. */
 export const viewport: Viewport = {
    themeColor: [
-      { media: '(prefers-color-scheme: light)', color: '#1E4032' },
-      { media: '(prefers-color-scheme: dark)', color: '#111915' },
+      { media: '(prefers-color-scheme: light)', color: '#0d1117' },
+      { media: '(prefers-color-scheme: dark)', color: '#07090d' },
    ],
 };
 
@@ -61,8 +56,7 @@ export default function RootLayout({ children }: { children: React.ReactNode }) 
             className={cn(
                'bg-background font-sans text-foreground antialiased w-screen h-screen overflow-hidden',
                geistSans.variable,
-               geistMono.variable,
-               fraunces.variable,
+               jetbrainsMono.variable,
             )}
          >
             <Providers>{children}</Providers>

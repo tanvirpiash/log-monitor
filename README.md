@@ -10,6 +10,15 @@ ONUs behind them, with alarms raised and cleared automatically as readings chang
 Next.js 16 · tRPC 11 (Server-Sent Events) · Better Auth · Drizzle ORM · Postgres (PGlite locally, Neon
 on Vercel) · Tailwind CSS 4 · shadcn/ui on Base UI · TanStack Query · TanStack Charts · Bun
 
+## Design
+
+A **control-room** console, dark by default: graphite surfaces, one electric-cyan accent, and colour
+reserved for status (green online, amber degraded, red down). Readings, ids and addresses are set in
+JetBrains Mono. Navigation is a slim icon rail, tables are dense, rows flash when a live update changes
+them, and stat cards draw a sparkline of the values seen while the page is open. Light mode keeps the
+dark chrome. Tokens live in `src/app/globals.css`; the mark (an OLT splitting fibre to three ONUs, one
+of them down) is `src/components/brand/logo-mark.tsx`.
+
 ## Run locally (no accounts needed)
 
 ```bash

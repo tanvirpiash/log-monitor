@@ -1,119 +1,124 @@
 @import 'tailwindcss';
 @import 'tw-animate-css';
 
-/* Class-based dark mode: `<html class="dark">` (set by ThemeProvider before paint). */
+/* Class-based dark mode: `<html class="dark">` (set by ThemeProvider before paint; dark by default). */
 @custom-variant dark (&:where(.dark, .dark *));
 
 /*
- * Design tokens — Scoutly "Field Journal" palette.
- * Light: paper surfaces, ink text, forest primary, terracotta accent.
- * Dark: deep forest-ink surfaces with the same hues lifted for contrast.
- * Components use only the semantic utilities below (bg-card, text-muted-foreground, bg-primary, ...),
- * so both themes come from these variables. Never hard-code palette colours in components.
+ * Design tokens: "Control Room".
+ * A network operations console watched for hours: graphite surfaces, one electric-cyan accent for
+ * links / focus / selection, and colour reserved for STATUS (signal green, amber, red, blue).
+ * Dark is the default; light mode keeps the same structure on cool white with a graphite chrome.
+ * Components use only the semantic utilities below (bg-card, text-muted-foreground, bg-primary, ...).
  */
 :root {
    color-scheme: light;
-   --radius: 0.625rem;
+   --radius: 0.5rem;
 
-   --background: #f3eee2; /* surface */
-   --foreground: #18201b; /* ink */
-   --card: #fbf8f1; /* paper */
-   --card-foreground: #18201b;
-   --popover: #fbf8f1;
-   --popover-foreground: #18201b;
+   --background: #f4f6f8;
+   --foreground: #0d1117;
+   --card: #ffffff;
+   --card-foreground: #0d1117;
+   --popover: #ffffff;
+   --popover-foreground: #0d1117;
 
-   --primary: #1e4032; /* forest */
-   --primary-foreground: #f3eee2;
-   --secondary: #ece5d7;
-   --secondary-foreground: #18201b;
-   --muted: #efe9dd;
-   --muted-foreground: #6b6658; /* ink-soft */
-   --accent: #e6e9df; /* forest tint */
-   --accent-foreground: #163024;
+   --primary: #0e7490; /* cyan, deepened for contrast on white */
+   --primary-foreground: #ffffff;
+   --secondary: #eaeef2;
+   --secondary-foreground: #0d1117;
+   --muted: #eef1f4;
+   --muted-foreground: #59636e;
+   --accent: #e3f4f8;
+   --accent-foreground: #0b4f61;
 
-   --border: #e2dacb; /* rule */
-   --input: #d7cfbf;
-   --ring: #1e4032;
+   --border: #d9dee3;
+   --input: #cdd3da;
+   --ring: #0891b2;
 
-   --brand-accent: #d2603a; /* terracotta */
-   --highlight: #e9b44c; /* ochre */
-   --destructive: #b23a2b;
-   --success: #3d7a4f;
-   --warning: #c0841c;
-   --info: #3b6c7a;
+   --brand-accent: #0891b2; /* signal cyan */
+   --highlight: #b45309;
+   --destructive: #cf222e;
+   --success: #1a7f37;
+   --warning: #b26b00;
+   --info: #0969da;
 
-   --sidebar: #1e4032;
-   --sidebar-foreground: #f3eee2;
-   --sidebar-muted-foreground: color-mix(in oklch, #f3eee2 68%, transparent);
-   --sidebar-accent: color-mix(in oklch, #f3eee2 12%, transparent);
-   --sidebar-accent-foreground: #fbf8f1;
-   --sidebar-border: color-mix(in oklch, #f3eee2 12%, transparent);
-   --sidebar-primary: #d2603a;
+   /* The console chrome stays dark in both themes. */
+   --sidebar: #0d1117;
+   --sidebar-foreground: #e6edf3;
+   --sidebar-muted-foreground: #8b98a8;
+   --sidebar-accent: #161d27;
+   --sidebar-accent-foreground: #ffffff;
+   --sidebar-border: #1f2833;
+   --sidebar-primary: #22d3ee;
 
-   /* Chart series (shadcn chart): forest, terracotta, ochre, slate blue, sage. */
-   --chart-1: #1e4032;
-   --chart-2: #d2603a;
-   --chart-3: #e9b44c;
-   --chart-4: #3b6c7a;
-   --chart-5: #7c9a6d;
+   --chart-1: #0891b2;
+   --chart-2: #7c3aed;
+   --chart-3: #b26b00;
+   --chart-4: #1a7f37;
+   --chart-5: #0969da;
+
+   --grid-line: color-mix(in oklch, var(--foreground) 5%, transparent);
 }
 
 .dark {
    color-scheme: dark;
 
-   --background: #0e1411;
-   --foreground: #ece6d8;
-   --card: #151d18;
-   --card-foreground: #ece6d8;
-   --popover: #19221c;
-   --popover-foreground: #ece6d8;
+   --background: #0a0d12;
+   --foreground: #e6edf3;
+   --card: #10151c;
+   --card-foreground: #e6edf3;
+   --popover: #141a22;
+   --popover-foreground: #e6edf3;
 
-   --primary: #8fc0a0; /* forest, lifted */
-   --primary-foreground: #0e1411;
-   --secondary: #1f2923;
-   --secondary-foreground: #ece6d8;
-   --muted: #1c251f;
-   --muted-foreground: #a29b8b;
-   --accent: #203a2d;
-   --accent-foreground: #d8e8db;
+   --primary: #22d3ee; /* electric cyan */
+   --primary-foreground: #031418;
+   --secondary: #18202a;
+   --secondary-foreground: #e6edf3;
+   --muted: #141a22;
+   --muted-foreground: #8b98a8;
+   --accent: #0f2a33;
+   --accent-foreground: #a5f3fc;
 
-   --border: #27322b;
-   --input: #334037;
-   --ring: #8fc0a0;
+   --border: #1e2732;
+   --input: #283340;
+   --ring: #22d3ee;
 
-   --brand-accent: #e57f5a;
-   --highlight: #ecc06a;
-   --destructive: #e26a58;
-   --success: #73b788;
-   --warning: #e3ac4f;
-   --info: #74a9b8;
+   --brand-accent: #22d3ee;
+   --highlight: #f0b429;
+   --destructive: #ff5c5c;
+   --success: #3fd68a;
+   --warning: #f0b429;
+   --info: #58a6ff;
 
-   --sidebar: #111915;
-   --sidebar-foreground: #ece6d8;
-   --sidebar-muted-foreground: color-mix(in oklch, #ece6d8 62%, transparent);
-   --sidebar-accent: color-mix(in oklch, #8fc0a0 14%, transparent);
-   --sidebar-accent-foreground: #ece6d8;
-   --sidebar-border: #222c25;
-   --sidebar-primary: #e57f5a;
+   --sidebar: #07090d;
+   --sidebar-foreground: #e6edf3;
+   --sidebar-muted-foreground: #7d8a9a;
+   --sidebar-accent: #121821;
+   --sidebar-accent-foreground: #ffffff;
+   --sidebar-border: #171e27;
+   --sidebar-primary: #22d3ee;
 
-   --chart-1: #8fc0a0;
-   --chart-2: #e57f5a;
-   --chart-3: #ecc06a;
-   --chart-4: #74a9b8;
-   --chart-5: #a9c79a;
+   --chart-1: #22d3ee;
+   --chart-2: #a78bfa;
+   --chart-3: #f0b429;
+   --chart-4: #3fd68a;
+   --chart-5: #58a6ff;
+
+   --grid-line: color-mix(in oklch, var(--foreground) 4%, transparent);
 }
 
 /*
  * `inline` so utilities reference the variables (and therefore switch with `.dark`), and so
- * `font-sans` / `font-mono` resolve the Geist variables that next/font sets on <body>.
+ * `font-sans` / `font-mono` resolve the variables that next/font sets on <body>.
+ * Text is Geist; every figure, reading, id and address is JetBrains Mono.
  */
 @theme inline {
    --font-sans:
       var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif, 'Apple Color Emoji', 'Segoe UI Emoji',
       'Segoe UI Symbol', 'Noto Color Emoji';
-   --font-display: var(--font-fraunces), Georgia, 'Times New Roman', serif;
+   --font-display: var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
    --font-mono:
-      var(--font-geist-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
+      var(--font-jetbrains-mono), ui-monospace, SFMono-Regular, Menlo, Monaco, Consolas, 'Liberation Mono',
       monospace;
 
    --color-background: var(--background);
@@ -156,6 +161,28 @@
    --radius-md: calc(var(--radius) - 2px);
    --radius-lg: var(--radius);
    --radius-xl: calc(var(--radius) + 4px);
+
+   --animate-flash: flash 1.6s ease-out;
+   --animate-blink: blink 1.4s ease-in-out infinite;
+}
+
+@keyframes flash {
+   from {
+      background-color: color-mix(in oklch, var(--brand-accent) 18%, transparent);
+   }
+   to {
+      background-color: transparent;
+   }
+}
+
+@keyframes blink {
+   0%,
+   100% {
+      opacity: 1;
+   }
+   50% {
+      opacity: 0.35;
+   }
 }
 
 @theme {
@@ -173,11 +200,10 @@
    h2,
    h3 {
       font-family: var(--font-display);
-      font-optical-sizing: auto;
-      letter-spacing: -0.015em;
+      letter-spacing: -0.02em;
    }
    ::selection {
-      background: color-mix(in oklch, var(--highlight) 40%, transparent);
+      background: color-mix(in oklch, var(--brand-accent) 30%, transparent);
    }
    button:not(:disabled),
    [role='button']:not(:disabled) {
@@ -185,14 +211,29 @@
    }
 }
 
-/* Small mono "field label" above a title or figure (Scoutly field-journal style). */
+/* Small mono label above a title or figure (console style). */
 @utility eyebrow {
    font-family: var(--font-mono);
    font-size: 0.6875rem;
    line-height: 1rem;
-   letter-spacing: 0.12em;
+   letter-spacing: 0.1em;
    text-transform: uppercase;
    color: var(--muted-foreground);
+}
+
+/* Readings, counts, ids and addresses. */
+@utility data {
+   font-family: var(--font-mono);
+   font-variant-numeric: tabular-nums;
+   letter-spacing: -0.01em;
+}
+
+/* Faint blueprint grid behind the app (and the sign-in cover). */
+@utility console-grid {
+   background-image:
+      linear-gradient(var(--grid-line) 1px, transparent 1px),
+      linear-gradient(90deg, var(--grid-line) 1px, transparent 1px);
+   background-size: 32px 32px;
 }
 
 /* Thin, theme-aware scrollbars */
@@ -207,6 +248,7 @@
  */
 .ts-chart-host {
    color: var(--muted-foreground);
+   font-family: var(--font-mono);
    --ts-chart-1: var(--chart-1);
    --ts-chart-2: var(--chart-2);
    --ts-chart-3: var(--chart-3);
@@ -217,6 +259,6 @@
    --ts-chart-tooltip-color: var(--popover-foreground);
    --ts-chart-tooltip-border: 1px solid var(--border);
    --ts-chart-tooltip-border-radius: var(--radius);
-   --ts-chart-tooltip-shadow: 0 10px 30px color-mix(in oklch, var(--foreground) 12%, transparent);
-   --ts-chart-tooltip-font: 500 0.75rem/1.4 var(--font-geist-sans), ui-sans-serif, system-ui, sans-serif;
+   --ts-chart-tooltip-shadow: 0 12px 32px color-mix(in oklch, black 35%, transparent);
+   --ts-chart-tooltip-font: 500 0.75rem/1.4 var(--font-jetbrains-mono), ui-monospace, monospace;
 }

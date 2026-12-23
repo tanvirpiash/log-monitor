@@ -113,6 +113,20 @@ export const METRIC_WINDOWS = {
    '48h': [48, '20 minutes'],
 } as const;
 export type MetricWindow = keyof typeof METRIC_WINDOWS;
+const BUCKET_MS: Record<MetricWindow, number> = {
+   '1h': 60_000,
+   '6h': 300_000,
+   '24h': 600_000,
+   '48h': 1_200_000,
+};
+
+/** One chart point; readings are null in the gap of an outage. */
+export type MetricPoint = {
+   at: Date;
+   temperature: number | null;
+   cpuLoad: number | null;
+   memoryLoad: number | null;
+};
 
 export async function oltMetrics(oltId: number, window: MetricWindow) {
    const [hours, bucket] = METRIC_WINDOWS[window];
@@ -131,5 +145,23 @@ export async function oltMetrics(oltId: number, window: MetricWindow) {
       .groupBy(at)
       .orderBy(at);
    // Raw SQL expressions come back as strings: charts need real dates for the time axis.
-   return rows.map((r) => ({ ...r, at: new Date(r.at) }));
+   const points = rows.map((r) => ({ ...r, at: new Date(r.at) }));
+
+   // An OLT records nothing while it is unreachable. Where buckets are missing, add one null point
+   // so the chart line breaks for the outage instead of drawing a straight line across it.
+   const bucketMs = BUCKET_MS[window];
+   const series: MetricPoint[] = [];
+   for (const [i, point] of points.entries()) {
+      const prev = points[i - 1];
+      if (prev && point.at.getTime() - prev.at.getTime() > 2 * bucketMs) {
+         series.push({
+            at: new Date(prev.at.getTime() + bucketMs),
+            temperature: null,
+            cpuLoad: null,
+            memoryLoad: null,
+         });
+      }
+      series.push(point);
+   }
+   return series;
 }
