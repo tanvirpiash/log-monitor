@@ -167,7 +167,7 @@ export function AppShell({ user, children }: { user: ShellUser; children: React.
    const [mobileOpen, setMobileOpen] = useState(false);
 
    return (
-      <div className='flex h-screen flex-col overflow-hidden'>
+      <div className='flex h-dvh flex-col overflow-hidden'>
          <header className='sticky top-0 z-40 flex h-12 shrink-0 items-center gap-3 border-b border-sidebar-border bg-sidebar px-3 text-sidebar-foreground md:px-4'>
             <Sheet open={mobileOpen} onOpenChange={setMobileOpen}>
                <SheetTrigger

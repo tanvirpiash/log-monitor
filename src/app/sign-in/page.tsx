@@ -19,7 +19,7 @@ export default async function SignInPage() {
    if (await getSession()) redirect('/');
 
    return (
-      <section className='dark grid min-h-svh grid-cols-1 bg-background text-foreground lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'>
+      <section className='dark grid min-h-dvh grid-cols-1 bg-background text-foreground lg:grid-cols-[minmax(0,1.2fr)_minmax(0,1fr)]'>
          {/* Console cover: blueprint grid, mark, one line of purpose and a status legend. */}
          <div className='console-grid relative hidden flex-col justify-between overflow-hidden border-r bg-sidebar p-12 lg:flex xl:p-16'>
             <p className='eyebrow flex items-center gap-2'>

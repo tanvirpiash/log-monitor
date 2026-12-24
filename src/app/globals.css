@@ -236,10 +236,20 @@
    background-size: 32px 32px;
 }
 
-/* Thin, theme-aware scrollbars */
-* {
-   scrollbar-width: thin;
-   scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
+/* Thin, theme-aware scrollbars. In the base layer so utilities such as no-scrollbar can override. */
+@layer base {
+   * {
+      scrollbar-width: thin;
+      scrollbar-color: color-mix(in oklch, var(--muted-foreground) 35%, transparent) transparent;
+   }
+}
+
+/* Horizontal pill rows that scroll on narrow screens: keep the swipe, hide the bar. */
+@utility no-scrollbar {
+   scrollbar-width: none;
+   &::-webkit-scrollbar {
+      display: none;
+   }
 }
 
 /*

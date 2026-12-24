@@ -77,7 +77,7 @@ export function OltHeader({ oltId }: { oltId: number }) {
                )}
             </div>
          </div>
-         <nav className='-mb-px flex gap-1 overflow-x-auto' aria-label='OLT sections'>
+         <nav className='no-scrollbar -mb-px flex gap-1 overflow-x-auto' aria-label='OLT sections'>
             {tabs.map((t) => (
                <Link
                   key={t.href}
